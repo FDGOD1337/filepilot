@@ -1,53 +1,42 @@
 # FilePilot
 
-Настольная утилита для пакетного переименования файлов с предпросмотром, фильтрацией по расширению и CSV-журналом операций. Демонстрационный проект для портфолио автоматизации, не оплаченный клиентский заказ.
+Настольная утилита для пакетного переименования файлов с предпросмотром, фильтрацией по расширению и CSV-журналом операций. Демонстрационный проект для портфолио, не оплаченный клиентский заказ.
 
 ## Возможности
-- Выбор папки, префикса, начального номера и расширения.
-- Предпросмотр нового имени каждого файла до изменения.
-- Проверка конфликтов имён и подтверждение операции.
-- CSV-журнал соответствий старых и новых имён.
+
+- Явный выбор папки, префикса, начального номера и расширения.
+- Предпросмотр, повторная проверка перед применением, проверка конфликтов без учёта регистра.
+- Отдельный CSV-журнал каждого запуска, исключённый из дальнейшей обработки.
+- При ошибке — попытка отката без перезаписи чужих файлов; при неполном откате обе копии сохраняются, журнал остаётся.
 
 ## Запуск
-Python 3.10+ и Tkinter; сторонние Python-библиотеки не нужны. В Linux Tkinter может требовать установки пакета python3-tk.
+
+Python 3.10+ и Tkinter. В Linux может потребоваться пакет python3-tk.
 
 ```bash
 python app.py
-```
-
-Сначала попробуйте на копии файлов. Приложение использует жёсткие ссылки при переименовании; необходима поддержка файловой системой. Автоматическая отмена через интерфейс не предусмотрена. Один журнал на папку. Работа на Windows пока не проверена.
-
-## Проверка
-```bash
 python -m unittest -v
 ```
 
-В `demo/rename_log.csv` — пример журнала обработки 12 искусственных файлов. Тесты проверяют сохранение содержимого, фильтрацию, конфликты имён, недопустимый префикс и защиту существующего журнала. Локально пройдены 4 теста.
+Выберите папку, настройте правило, нажмите «Предпросмотр» и затем «Применить». Сначала работайте на копиях. Журнал `.filepilot-*.csv` записывается до переименования и содержит план операции; после прерванного запуска он не доказывает, что все операции выполнены. Поддержка жёстких ссылок файловой системой обязательна (например, NTFS). Сетевые папки и параллельное изменение файлов другими программами не поддерживаются. Автоматическое восстановление после выключения питания и отмена завершённого запуска через GUI отсутствуют.
+
+## Проверка
+
+9 локальных тестов, два последовательных переименования 500 файлов с проверкой содержимого, запуск GUI в Linux. GitHub Actions настроен для Windows и Linux; предыдущая версия прошла обе проверки. Тесты новой версии проверяют также пустую папку выбора, повторный запуск, сбой в середине операции и конфликт при откате. GUI на Windows вручную не проверен. `demo/rename_log.csv` — искусственный пример журнала.
 
 ---
 
 ## English
 
-FilePilot is a desktop utility for batch file renaming with a preview, extension filtering and a CSV operation log. It is a portfolio demonstration, not a paid client project.
+FilePilot is a batch file renaming desktop utility with preview, extension filtering and a CSV operation log. It is a portfolio demonstration, not paid client work.
 
-### Features
-- Select a folder, prefix, starting number and extension.
-- Preview proposed names before applying changes.
-- Detect naming conflicts and confirm operations.
-- Export a CSV log mapping original names to new names.
-
-### Run
-Requires Python 3.10+ and Tkinter. No third-party Python packages are needed. On Linux, install `python3-tk` if necessary.
+Requires Python 3.10+ and Tkinter.
 
 ```bash
 python app.py
-```
-
-Try it on copies first. The utility uses hard links and requires filesystem support. The GUI has no automatic undo; one log per folder is supported. Windows execution has not yet been verified.
-
-### Test
-```bash
 python -m unittest -v
 ```
 
-`demo/rename_log.csv` contains an example generated from 12 synthetic files. Four local tests passed.
+Select a folder, configure the rule, preview and confirm. Each run creates a separate journal before renaming; the application rejects name collisions and attempts rollback on failure without overwriting an unrelated file. A journal left by an interrupted run describes the plan, not confirmed completion. Hard-link support is required (e.g. NTFS). Use copies first. Concurrent external changes, network filesystems, crash recovery and undo of a completed run are not supported.
+
+Nine local tests passed; two sequential batches of 500 files preserved their content. The GUI started on Linux. Windows GUI operation has not been manually verified. CI is configured for Windows and Linux.
