@@ -1,6 +1,16 @@
-# FilePilot
+# FilePilot · пакетное переименование файлов
 
-Настольная утилита для пакетного переименования файлов с предпросмотром, фильтрацией по расширению и CSV-журналом операций. Демонстрационный проект для портфолио, не оплаченный клиентский заказ.
+Показывает старые и новые имена до подтверждения, повторно проверяет конфликты и записывает план операции в CSV. Работает локально через окно Tkinter.
+
+| Было | Будет |
+| --- | --- |
+| camera-01.png | product_0101.png |
+| camera-02.png | product_0102.png |
+| camera-03.png | product_0103.png |
+
+Пример для префикса `product_`, номера 101 и расширения `.png`. Если имя уже занято, операция остановится до переименования.
+
+[Пример журнала](demo/rename_log.csv) · [Алгоритм и интерфейс](app.py) · [Тесты отката](test_app.py)
 
 ## Возможности
 
@@ -22,13 +32,13 @@ python -m unittest -v
 
 ## Проверка
 
-9 локальных тестов, два последовательных переименования 500 файлов с проверкой содержимого, запуск GUI в Linux. GitHub Actions настроен для Windows и Linux; предыдущая версия прошла обе проверки. Тесты новой версии проверяют также пустую папку выбора, повторный запуск, сбой в середине операции и конфликт при откате. GUI на Windows вручную не проверен. `demo/rename_log.csv` — искусственный пример журнала.
+9 локальных тестов, два последовательных переименования 500 файлов с проверкой содержимого, запуск GUI в Linux. GitHub Actions запускает тесты на Windows и Linux. Тесты проверяют также пустую папку выбора, повторный запуск, сбой в середине операции и конфликт при откате. GUI на Windows вручную не проверен. `demo/rename_log.csv` — искусственный пример журнала.
 
 ---
 
 ## English
 
-FilePilot is a batch file renaming desktop utility with preview, extension filtering and a CSV operation log. It is a portfolio demonstration, not paid client work.
+FilePilot is a batch file renaming desktop utility with preview, extension filtering and a CSV operation log. The example journal uses synthetic file names.
 
 Requires Python 3.10+ and Tkinter.
 
