@@ -6,6 +6,31 @@ from workspace_ui import Workspace, exercise
 
 
 class Window(Workspace):
+    preset_title, preset_icon = "Имена файлов", "swap"
+    preset_items = [
+        ("prefix", "Префикс", "photo_"),
+        ("start", "Начальный номер", "1"),
+        ("ext", "Расширение", ".jpg"),
+    ]
+    preset_hint = "Оставьте расширение пустым для всех файлов. Эти значения подставляются при запуске. Подтверждение перед переименованием всегда включено."
+    instructions = [
+        "Выберите папку. Для первого запуска используйте копии файлов.",
+        "Настройте префикс, нумерацию и расширение. Пустое расширение означает все файлы.",
+        "Проверьте колонку «Будет» и подтвердите операцию. В папке останется журнал CSV.",
+    ]
+
+    def validate_presets(self, values):
+        import re
+
+        if not re.fullmatch(r"[\w-]+", values["prefix"]):
+            raise ValueError("Для префикса используйте буквы, цифры, дефис и подчёркивание.")
+        if not re.fullmatch(r"[0-9]{1,10}", values["start"]):
+            raise ValueError("Введите начальный номер из 1–10 цифр.")
+        if values["ext"] and not re.fullmatch(r"\.[\w-]+", values["ext"]):
+            raise ValueError(
+                "Введите расширение с точкой, например .jpg, или оставьте поле пустым."
+            )
+
     name, title = "FilePilot", "Переименование файлов"
     accents = (
         "#A74B09",
