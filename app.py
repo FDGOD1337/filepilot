@@ -88,61 +88,8 @@ def apply(pairs, log):
 
 
 def gui():
-    import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
-    root = tk.Tk()
-    if os.name == "nt":
-        root.iconbitmap(default=str(Path(__file__).resolve().parent / "assets" / "app.ico"))
-    root.title('FilePilot | Безопасное переименование')
-    root.geometry('750x540')
-    folder = tk.StringVar()
-    prefix = tk.StringVar(value='photo_')
-    start = tk.StringVar(value='1')
-    ext = tk.StringVar(value='.jpg')
-    cached = []
-    frame = ttk.Frame(root, padding=18)
-    frame.pack(fill='both', expand=True)
-    for i, (label, var) in enumerate([('Папка', folder), ('Префикс', prefix),
-                                      ('Стартовый номер', start), ('Расширение (или пусто)', ext)]):
-        ttk.Label(frame, text=label).grid(row=i, column=0, sticky='w', pady=4)
-        ttk.Entry(frame, textvariable=var, width=50).grid(row=i, column=1, sticky='ew')
-    def choose():
-        selected = filedialog.askdirectory()
-        if selected:
-            folder.set(selected)
-    ttk.Button(frame, text='Выбрать', command=choose).grid(row=0, column=2)
-    tree = ttk.Treeview(frame, columns=('old', 'new'), show='headings')
-    tree.heading('old', text='Было')
-    tree.heading('new', text='Будет')
-    tree.grid(row=5, column=0, columnspan=3, sticky='nsew', pady=12)
-    frame.rowconfigure(5, weight=1)
-    frame.columnconfigure(1, weight=1)
-    def preview():
-        cached.clear()
-        tree.delete(*tree.get_children())
-        try:
-            cached.extend(plan(folder.get(), prefix.get(), int(start.get()), ext.get()))
-            for a, b in cached:
-                tree.insert('', 'end', values=(a.name, b.name))
-            if not cached:
-                messagebox.showinfo('Предпросмотр', 'Нет файлов для переименования')
-        except Exception as e:
-            messagebox.showerror('Ошибка', str(e))
-    def run():
-        try:
-            if not cached or cached != plan(folder.get(), prefix.get(), int(start.get()), ext.get()):
-                raise ValueError('Сначала обновите предпросмотр')
-            if messagebox.askyesno('Подтверждение', f'Переименовать {len(cached)} файлов?'):
-                log = new_log(cached[0][0].parent)
-                n = apply(cached, log)
-                cached.clear()
-                tree.delete(*tree.get_children())
-                messagebox.showinfo('Готово', f'Файлов: {n}\nЖурнал: {log.name}')
-        except Exception as e:
-            messagebox.showerror('Ошибка', str(e))
-    ttk.Button(frame, text='Предпросмотр', command=preview).grid(row=6, column=0)
-    ttk.Button(frame, text='Применить', command=run).grid(row=6, column=1, sticky='e')
-    root.mainloop()
+    from desktop import main
+    main()
 
 
 if __name__ == '__main__':

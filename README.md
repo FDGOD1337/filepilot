@@ -2,7 +2,22 @@
 
 **[Скачать FilePilot.exe для Windows x64](https://github.com/FDGOD1337/filepilot/releases/latest/download/FilePilot.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/filepilot/releases/latest)
 
-Запустите файл двойным кликом. Устанавливать Python не нужно. Сначала проверьте план в предпросмотре. Для первого запуска используйте копии файлов в локальной папке NTFS.
+Перетащите папку в окно, настройте префикс, начальный номер и расширение. Сверьте старые и новые имена. Нажмите «Переименовать» и подтвердите операцию. Для первой проверки используйте копии файлов в отдельной локальной папке NTFS.
+
+Для пробного запуска нажмите **«Проверить на примере»** и выберите папку. Программа создаст внутри неё отдельную папку с тестовыми файлами. Сначала откроется предпросмотр. Для записи результата нажмите основную кнопку слева.
+
+![Светлая тема](docs/light.png)
+
+[Тёмная тема](docs/dark.png) · [Интерфейс на PySide6](desktop.py) · [Библиотеки Qt](QT-NOTICES.txt)
+
+Для переключения темы нажмите кнопку в правом верхнем углу. Выбор сохранится после закрытия программы.
+
+Для запуска окна из исходников на Python 3.12 выполните команды в папке проекта.
+
+```powershell
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
 
 <details>
 <summary>Сборка из исходников и проверка версии</summary>
@@ -10,10 +25,10 @@
 В виртуальном окружении Windows с Python 3.12 выполните команды из корня проекта.
 
 ```powershell
-python -m pip install "pyinstaller>=6.16,<7"
+python -m pip install "pyinstaller>=6.16,<7" -r requirements-desktop.txt
 python -m unittest -v
 python windows_version.py
-python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name FilePilot desktop.py
+python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --add-data "QT-NOTICES.txt:." --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name FilePilot desktop.py
 Start-Process -Wait -PassThru .\dist\FilePilot.exe -ArgumentList '--self-test'
 ```
 
@@ -29,7 +44,7 @@ gh attestation verify .\FilePilot.exe --repo FDGOD1337/filepilot --signer-workfl
 
 </details>
 
-Показывает старые и новые имена до подтверждения, повторно проверяет конфликты и записывает план операции в CSV. Работает локально через окно Tkinter.
+Показывает старые и новые имена до подтверждения, повторно проверяет конфликты и записывает план операции в CSV. Работает локально через окно Qt.
 
 | Было | Будет |
 | --- | --- |
@@ -50,18 +65,19 @@ gh attestation verify .\FilePilot.exe --repo FDGOD1337/filepilot --signer-workfl
 
 ## Запуск
 
-Python 3.10+ и Tkinter. В Linux может потребоваться пакет python3-tk.
+Python 3.12 и PySide6.
 
 ```bash
-python app.py
+python -m pip install -r requirements-desktop.txt
+python desktop.py
 python -m unittest -v
 ```
 
-Выберите папку, настройте правило, нажмите «Предпросмотр» и затем «Применить». Сначала работайте на копиях. Журнал `.filepilot-*.csv` записывается до переименования и содержит план операции; после прерванного запуска он не доказывает, что все операции выполнены. Поддержка жёстких ссылок файловой системой обязательна (например, NTFS). Сетевые папки и параллельное изменение файлов другими программами не поддерживаются. Автоматическое восстановление после выключения питания и отмена завершённого запуска через GUI отсутствуют.
+Выберите папку, настройте правило, проверьте предпросмотр и нажмите «Переименовать». Сначала работайте на копиях. Журнал `.filepilot-*.csv` записывается до переименования и содержит план операции; после прерванного запуска он не доказывает, что все операции выполнены. Поддержка жёстких ссылок файловой системой обязательна (например, NTFS). Сетевые папки и параллельное изменение файлов другими программами не поддерживаются. Автоматическое восстановление после выключения питания и отмена завершённого запуска через GUI отсутствуют.
 
 ## Проверка
 
-9 локальных тестов, два последовательных переименования 500 файлов с проверкой содержимого, запуск GUI в Linux. GitHub Actions запускает тесты на Windows и Linux. Тесты проверяют также пустую папку выбора, повторный запуск, сбой в середине операции и конфликт при откате. GUI на Windows вручную не проверен. `demo/rename_log.csv` — искусственный пример журнала.
+9 локальных тестов, два последовательных переименования 500 файлов с проверкой содержимого, проверка предпросмотра в Linux. GitHub Actions запускает тесты на Windows и Linux. Тесты проверяют также пустую папку выбора, повторный запуск, сбой в середине операции и конфликт при откате. GUI на Windows вручную не проверен. `demo/rename_log.csv` — искусственный пример журнала.
 
 ---
 
@@ -69,10 +85,11 @@ python -m unittest -v
 
 FilePilot is a batch file renaming desktop utility with preview, extension filtering and a CSV operation log. The example journal uses synthetic file names.
 
-Requires Python 3.10+ and Tkinter.
+Use Python 3.12 and PySide6.
 
 ```bash
-python app.py
+python -m pip install -r requirements-desktop.txt
+python desktop.py
 python -m unittest -v
 ```
 
