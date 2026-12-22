@@ -91,6 +91,8 @@ def gui():
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
     root = tk.Tk()
+    if os.name == "nt":
+        root.iconbitmap(default=str(Path(__file__).resolve().parent / "assets" / "app.ico"))
     root.title('FilePilot | Безопасное переименование')
     root.geometry('750x540')
     folder = tk.StringVar()
