@@ -1,5 +1,25 @@
 # FilePilot · пакетное переименование файлов
 
+**[Скачать FilePilot.exe для Windows x64](https://github.com/FDGOD1337/filepilot/releases/latest/download/FilePilot.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/filepilot/releases/latest)
+
+Запустите файл двойным кликом. Устанавливать Python не нужно. Сначала проверьте план в предпросмотре. Для первого запуска используйте копии файлов в локальной папке NTFS.
+
+<details>
+<summary>Сборка из исходников и проверка версии</summary>
+
+В виртуальном окружении Windows с Python 3.12 выполните команды из корня проекта.
+
+```powershell
+python -m pip install "pyinstaller>=6.16,<7"
+python -m unittest -v
+python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --name FilePilot desktop.py
+Start-Process -Wait -PassThru .\dist\FilePilot.exe -ArgumentList '--self-test'
+```
+
+Собранный файл находится в папке dist. Успешная самопроверка возвращает код 0. При изменении VERSION в main [GitHub Actions](.github/workflows/windows.yml) собирает и проверяет EXE перед публикацией. Файл без цифровой подписи. Для сверки с SHA256SUMS.txt выполните в папке загрузки `Get-FileHash .\FilePilot.exe -Algorithm SHA256`.
+
+</details>
+
 Показывает старые и новые имена до подтверждения, повторно проверяет конфликты и записывает план операции в CSV. Работает локально через окно Tkinter.
 
 | Было | Будет |
