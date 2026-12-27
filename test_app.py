@@ -1,3 +1,4 @@
+import csv
 import os
 import tempfile
 import unittest
@@ -13,6 +14,26 @@ class RenameTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_numbering_matches_preview_and_log_across_two_batches(self):
+        names = [f'{i}.JPG' for i in range(500, 0, -1)]
+        for name in names:
+            (self.folder / name).write_bytes(name.encode('ascii'))
+        originals = sorted(names)
+        sources = originals
+        for prefix in ('photo_', 'item_'):
+            targets = [f'{prefix}{i:04d}.jpg' for i in range(1, 501)]
+            expected = list(zip(sources, targets))
+            pairs = plan(self.folder, prefix, 1, '.jpg')
+            self.assertEqual([(a.name, b.name) for a, b in pairs], expected)
+            log = new_log(self.folder)
+            self.assertEqual(apply(pairs, log), len(expected))
+            with log.open(encoding='utf-8-sig', newline='') as stream:
+                recorded = [(r['old'], r['new']) for r in csv.DictReader(stream)]
+            self.assertEqual(recorded, expected)
+            for original, target in zip(originals, targets):
+                self.assertEqual((self.folder / target).read_bytes(), original.encode('ascii'))
+            sources = targets
 
     def test_preview_and_rename(self):
         (self.folder / 'x.jpg').write_bytes(b'123')
